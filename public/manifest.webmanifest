@@ -1,0 +1,10 @@
+{
+  "name": "Teacher Workload & Timetable System",
+  "short_name": "TWMS",
+  "description": "Offline-first teacher workload balancing, timetable generation, and remedial prep scheduler.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0f766e",
+  "icons": []
+}

@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>School Academic Operations Platform — Timetable, Assessment &amp; Analytics</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: "#eef6ff",
+              100: "#d9ebff",
+              200: "#bcdbff",
+              500: "#1d6fd8",
+              600: "#1558b0",
+              700: "#11468d",
+              900: "#0d2c59"
+            },
+            accent: {
+              500: "#0d9488",
+              600: "#0f766e"
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.08);
+    }
+
+    .sidebar-transition {
+      transition: width 220ms cubic-bezier(0.4, 0, 0.2, 1), transform 220ms ease;
+    }
+
+    .tab-fade {
+      animation: fadeSlide 200ms ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand-100 selection:text-brand-900">
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/90 bg-white/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+      <a href="#top" class="flex items-center gap-3 group min-w-0">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm group-hover:bg-brand-700 transition-colors">
+          <!-- Calendar & Workload SVG Icon -->
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <path d="M8 14h4"></path>
+            <path d="M8 18h8"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="truncate text-sm font-bold tracking-tight text-slate-900 sm:text-base">
+            School Academic Operations Platform
+          </div>
+          <div class="truncate text-xs text-slate-500">
+            Timetable Management · CBC/CBE Assessment · School Analytics
+          </div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <a href="#presets" class="hover:text-brand-600 transition-colors">Presets</a>
+        <a href="#capabilities" class="hover:text-brand-600 transition-colors">Capabilities</a>
+        <a href="#walkthrough" class="hover:text-brand-600 transition-colors">Workspace Walkthrough</a>
+        <a href="#assessment-analytics" class="hover:text-brand-600 transition-colors">Assessment &amp; Analytics</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button
+          type="button"
+          onclick="openWorkspaceModal('workload')"
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-brand-700 active:scale-[0.99] transition-all sm:text-sm"
+        >
+          <span>Launch Workspace</span>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-brand-50/70 via-white to-slate-50 pt-10 pb-16 sm:pt-14 sm:pb-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+          <!-- Hero Left Value Proposition -->
+          <div class="lg:col-span-6 space-y-6">
+            <div class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-xs font-semibold text-brand-700">
+              <span class="h-2 w-2 rounded-full bg-accent-500"></span>
+              <span>Kenyan CBE / TSC Ready by Default · Adaptable to Any School</span>
+            </div>
+
+            <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]">
+              Balanced teacher workloads and clash-free timetables — built for real schools.
+            </h1>
+
+            <p class="text-base leading-relaxed text-slate-600 sm:text-lg">
+              Plan formal period grids, morning and evening preps, and weekend remedial blocks in a local-first workspace. Start with <strong class="font-semibold text-slate-900">Kenyan CBE &amp; TSC</strong> standards out of the box or switch effortlessly to <strong class="font-semibold text-slate-900">Cambridge IGCSE</strong> or <strong class="font-semibold text-slate-900">General / Custom</strong> institution profiles.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onclick="openWorkspaceModal('workload')"
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 transition-all"
+              >
+                <span>Open Timetable Planner</span>
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+              </button>
+
+              <a
+                href="#presets"
+                class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+              >
+                <span>Explore Institution Presets</span>
+              </a>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4 border-t border-slate-200/80 pt-6 text-left">
+              <div>
+                <div class="text-xl font-bold font-mono text-slate-900 sm:text-2xl">100%</div>
+                <div class="text-xs text-slate-500">Local-first browser storage &amp; JSON backup</div>
+              </div>
+              <div>
+                <div class="text-xl font-bold font-mono text-brand-700 sm:text-2xl">1-Click</div>
+                <div class="text-xs text-slate-500">Conflict movement suggestions</div>
+              </div>
+              <div>
+                <div class="text-xl font-bold font-mono text-accent-600 sm:text-2xl">3 Modes</div>
+                <div class="text-xs text-slate-500">Morning prep, evening prep &amp; weekend</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Right Interactive Preview Card -->
+          <div class="lg:col-span-6">
+            <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                <div>
+                  <span id="hero-preset-pill" class="inline-block rounded-md bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
+                    Kenyan CBE / TSC (Default)
+                  </span>
+                  <h2 id="hero-school-title" class="mt-1 text-base font-bold text-slate-900">
+                    Utawala Senior School — Live Workload &amp; Grid Snapshot
+                  </h2>
+                </div>
+                <div class="flex items-center gap-1.5 rounded-lg bg-slate-100 p-1 text-xs font-medium">
+                  <button
+                    type="button"
+                    id="preview-tab-workload"
+                    onclick="switchHeroPreview('workload')"
+                    class="rounded-md bg-white px-2.5 py-1 font-semibold text-slate-900 shadow-xs transition-all"
+                  >
+                    Workload
+                  </button>
+                  <button
+                    type="button"
+                    id="preview-tab-conflicts"
+                    onclick="switchHeroPreview('conflicts')"
+                    class="rounded-md px-2.5 py-1 text-slate-600 hover:text-slate-900 transition-all"
+                  >
+                    Conflicts
+                  </button>
+                  <button
+                    type="button"
+                    id="preview-tab-remedial"
+                    onclick="switchHeroPreview('remedial')"
+                    class="rounded-md px-2.5 py-1 text-slate-600 hover:text-slate-900 transition-all"
+                  >
+                    Prep &amp; Remedial
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live KPI Strip -->
+              <div class="grid grid-cols-3 gap-3">
+                <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
+                  <div class="text-[11px] font-medium text-slate-500">Target / Max Load</div>
+                  <div id="hero-kpi-cap" class="mt-0.5 text-base font-bold font-mono text-slate-900">
+                    24 / 27 <span class="text-xs font-normal text-slate-500">lessons</span>
+                  </div>
+                </div>
+                <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
+                  <div class="text-[11px] font-medium text-slate-500">Clashes Resolved</div>
+                  <div id="hero-kpi-clashes" class="mt-0.5 text-base font-bold font-mono text-accent-600">
+                    2 → 0 <span class="text-xs font-normal text-slate-500">auto-fixed</span>
+                  </div>
+                </div>
+                <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
+                  <div class="text-[11px] font-medium text-slate-500">Daily Bell Grid</div>
+                  <div id="hero-kpi-periods" class="mt-0.5 text-base font-bold font-mono text-brand-700">
+                    9 Periods <span class="text-xs font-normal text-slate-500">+ breaks</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Preview View 1: Workload -->
+              <div id="hero-panel-workload" class="space-y-3 tab-fade">
+                <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                  <span>Staff Load vs. Role Cap</span>
+                  <span id="hero-workload-benchmark">TSC Secondary Benchmark</span>
+                </div>
+                <div id="hero-workload-bars" class="space-y-2.5"></div>
+              </div>
+
+              <!-- Preview View 2: One-Click Conflict Resolution -->
+              <div id="hero-panel-conflicts" class="hidden space-y-3 tab-fade">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-700">Suggested Slot Moves</span>
+                  <span id="hero-conflict-status" class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                    1 clash pending preview
+                  </span>
+                </div>
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div id="hero-clash-title" class="text-xs font-bold text-slate-900">
+                        Double-booked Teacher: Biology · Grade 10A vs. Grade 10B
+                      </div>
+                      <p id="hero-clash-desc" class="mt-0.5 text-xs text-slate-600">
+                        Move Grade 10B Biology to Thu Period 4 (0 open clashes, within daily cap).
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      id="hero-apply-fix-btn"
+                      onclick="simulateHeroFix()"
+                      class="shrink-0 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 transition-colors"
+                    >
+                      Apply Move
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Preview View 3: Non-Formal Prep & Weekend Remedial -->
+              <div id="hero-panel-remedial" class="hidden space-y-3 tab-fade">
+                <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
+                  <span>Non-Formal Schedule Window</span>
+                  <span id="hero-remedial-tag" class="text-accent-600">Morning · Evening · Weekend</span>
+                </div>
+                <div id="hero-remedial-rows" class="grid grid-cols-1 gap-2 sm:grid-cols-3 text-xs"></div>
+              </div>
+
+              <div class="flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
+                <span>Interactive preview synced with active institution preset</span>
+                <button
+                  type="button"
+                  onclick="openWorkspaceModal('master')"
+                  class="font-semibold text-brand-600 hover:text-brand-700"
+                >
+                  Inspect Full Grid →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Institution Preset Switcher -->
+    <section id="presets" class="border-b border-slate-200/80 bg-white py-14 sm:py-16">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div class="max-w-2xl space-y-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-600">
+              Institution Preset Engine
+            </span>
+            <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              Kenyan CBE / TSC by default — tailored for any school
+            </h2>
+            <p class="text-sm text-slate-600 sm:text-base">
+              Switch presets below to inspect how period bells, leadership/teaching load caps, and prep or weekend remedial defaults adapt across institutions.
+            </p>
+          </div>
+
+          <!-- Preset Selector Buttons -->
+          <div role="tablist" aria-label="Institution Presets" class="inline-flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-slate-100/80 p-1.5">
+            <button
+              type="button"
+              role="tab"
+              id="preset-btn-kenya-cbe-tsc"
+              aria-selected="true"
+              onclick="selectInstitutionPreset('kenya-cbe-tsc')"
+              class="rounded-xl bg-brand-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-all sm:text-sm"
+            >
+              Kenyan CBE / TSC (Default)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="preset-btn-cambridge-igcse"
+              aria-selected="false"
+              onclick="selectInstitutionPreset('cambridge-igcse')"
+              class="rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-white/70 transition-all sm:text-sm"
+            >
+              Cambridge / International
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="preset-btn-general-custom"
+              aria-selected="false"
+              onclick="selectInstitutionPreset('general-custom')"
+              class="rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-white/70 transition-all sm:text-sm"
+            >
+              General / Custom
+            </button>
+          </div>
+        </div>
+
+        <!-- Preset Details Grid -->
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <!-- Column 1: Bell Schedule -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Sample Bell Schedule</h3>
+              <span id="preset-bell-summary" class="rounded-md bg-white px-2.5 py-1 text-xs font-mono font-semibold text-brand-700 border border-slate-200">
+                9 Lessons
+              </span>
+            </div>
+            <p id="preset-description" class="text-xs leading-relaxed text-slate-600">
+              Standard Kenyan Senior School / CBE day structure with morning and evening prep plus weekend remedial slots.
+            </p>
+            <div id="preset-bell-list" class="max-h-64 overflow-y-auto divide-y divide-slate-200/70 rounded-xl border border-slate-200 bg-white text-xs"></div>
+          </div>
+
+          <!-- Column 2: Role Capacity Benchmarks -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Role Capacity Benchmarks</h3>
+              <span class="text-xs font-medium text-slate-500">Target / Max (wk)</span>
+            </div>
+            <p class="text-xs leading-relaxed text-slate-600">
+              Automatically adjust weekly lesson targets and ceilings for school leaders, heads of department, and classroom teachers.
+            </p>
+            <div id="preset-role-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Column 3: Prep, Remedial & Subject Loads -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-5 space-y-4 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900">Prep, Remedial &amp; Subjects</h3>
+                <span class="rounded-md bg-accent-500/10 px-2 py-0.5 text-xs font-semibold text-accent-600">
+                  Per-School
+                </span>
+              </div>
+              <div id="preset-remedial-box" class="rounded-xl border border-slate-200 bg-white p-3.5 text-xs space-y-1.5"></div>
+              <div>
+                <div class="mb-2 text-xs font-semibold text-slate-700">Sample Subject Load Presets</div>
+                <div id="preset-subject-tags" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="openWorkspaceModal('school-onboard')"
+              class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-xs font-semibold text-brand-700 hover:bg-brand-100 transition-colors"
+            >
+              <span>Use This Preset in School Onboarding</span>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Capabilities Grid -->
+    <section id="capabilities" class="border-b border-slate-200/80 bg-slate-50 py-14 sm:py-16">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+        <div class="max-w-2xl space-y-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-600">
+            Core Capabilities
+          </span>
+          <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Everything timetablers need from setup to printable grids
+          </h2>
+          <p class="text-sm text-slate-600 sm:text-base">
+            Designed for academic masters, deputy principals, curriculum coordinators, and HODs managing complex staff loads and rooms.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <!-- Card 1 -->
+          <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs hover:border-brand-200 transition-colors space-y-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <polyline points="16 11 18 13 22 9"></polyline>
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Workload Rebalancing &amp; Preview</h3>
+            <p class="text-sm leading-relaxed text-slate-600">
+              Onboard incoming teachers and preview suggested stream transfers against target and maximum lesson caps before committing a single change.
+            </p>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs hover:border-brand-200 transition-colors space-y-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">One-Click Conflict Resolution</h3>
+            <p class="text-sm leading-relaxed text-slate-600">
+              Detect teacher, class, and room double-bookings automatically and apply ranked slot moves that respect daily caps and teacher unavailability.
+            </p>
+          </article>
+
+          <!-- Card 3 -->
+          <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs hover:border-brand-200 transition-colors space-y-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                <path d="M9 22v-4h6v4"></path>
+                <path d="M8 6h.01"></path>
+                <path d="M16 6h.01"></path>
+                <path d="M12 6h.01"></path>
+                <path d="M8 10h.01"></path>
+                <path d="M16 10h.01"></path>
+                <path d="M12 10h.01"></path>
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">School Onboarding &amp; Multi-School Profiles</h3>
+            <p class="text-sm leading-relaxed text-slate-600">
+              Set up streams, boarding/day modes, curriculum tracks, and role load overrides per school, or switch smoothly between multiple school profiles.
+            </p>
+          </article>
+
+          <!-- Card 4 -->
+          <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs hover:border-brand-200 transition-colors space-y-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Non-Formal / Remedial Timetables</h3>
+            <p class="text-sm leading-relaxed text-slate-600">
+              Generate tailored <strong class="font-medium text-slate-800">Morning Prep</strong>, <strong class="font-medium text-slate-800">Evening Prep</strong>, and <strong class="font-medium text-slate-800">Weekend Remedial</strong> grids for each school with weekly staff caps.
+            </p>
+          </article>
+
+          <!-- Card 5 -->
+          <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs hover:border-brand-200 transition-colors space-y-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Local-First JSON Backup &amp; Restore</h3>
+            <p class="text-sm leading-relaxed text-slate-600">
+              Persist allocations, bell slots, rules, role caps, and remedial schedules in browser storage with one-click JSON backup, restore, and spreadsheet import.
+            </p>
+          </article>
+
+          <!-- Card 7: Assessment & Analytics -->
+          <article class="rounded-2xl border border-brand-200 bg-brand-50/40 p-6 shadow-2xs hover:border-brand-400 transition-colors space-y-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-5 5"></path></svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">CBC/CBE Assessment &amp; Analytics</h3>
+            <p class="text-sm leading-relaxed text-slate-600">Teacher mark entry (0–100), continuous assessment, competency evidence, achievement-level reporting, Exam Officer approvals and class/stream analytics. Assessment-focused, not a VLE.</p>
+            <a href="#assessment-analytics" class="inline-flex text-sm font-semibold text-brand-700 hover:text-brand-900">Explore assessment workspace →</a>
+          </article>
+
+          <!-- Card 6 -->
+          <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs hover:border-brand-200 transition-colors space-y-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Master, Class &amp; Teacher Grids</h3>
+            <p class="text-sm leading-relaxed text-slate-600">
+              Inspect schedules across the master matrix, individual classes/streams, or per-teacher load sheets with print-ready views.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Assessment & Analytics Module: UI prototype with sample data -->
+    <section id="assessment-analytics" class="border-b border-slate-200 bg-slate-50 py-14 sm:py-16">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-7">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div class="max-w-3xl space-y-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Academic Module · UI Prototype</span>
+            <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Assessment &amp; Analytics</h2>
+            <p class="text-sm leading-relaxed text-slate-600 sm:text-base">Manage continuous assessment, capture marks, monitor competency achievement and generate class, stream and learner reports. This is an assessment and academic intelligence workspace — not a virtual learning environment.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">CBC/CBE first</span>
+            <span class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600">Sample data · No database connected</span>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 space-y-5">
+          <div class="flex flex-col gap-3 border-b border-slate-100 pb-4 md:flex-row md:items-center md:justify-between">
+            <div>
+              <div class="text-sm font-bold text-slate-900">Assessment workspace</div>
+              <div class="text-xs text-slate-500">Greenfield Senior School · 2026 · Term 1</div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <label class="text-xs font-medium text-slate-500">Preview role
+                <select id="aa-role" class="ml-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700" onchange="aaRender()">
+                  <option value="teacher">Subject Teacher</option><option value="exam">Exam Officer (Admin)</option>
+                </select>
+              </label>
+              <button type="button" onclick="aaExportCSV()" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Export CSV</button>
+              <button type="button" onclick="window.print()" class="rounded-lg bg-brand-600 px-3 py-2 text-xs font-semibold text-white hover:bg-brand-700">Print report</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><div class="text-xs text-slate-500">Learners in view</div><div id="aa-kpi-learners" class="mt-1 text-2xl font-bold text-slate-900">40</div></div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><div class="text-xs text-slate-500">Marks recorded</div><div id="aa-kpi-recorded" class="mt-1 text-2xl font-bold text-slate-900">36/40</div></div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><div class="text-xs text-slate-500">Class average</div><div id="aa-kpi-average" class="mt-1 text-2xl font-bold text-slate-900">68.4%</div></div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><div class="text-xs text-slate-500">Awaiting review</div><div id="aa-kpi-pending" class="mt-1 text-2xl font-bold text-amber-600">2</div></div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 md:grid-cols-4">
+            <label class="text-xs font-semibold text-slate-600">Grade<select id="aa-grade" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" onchange="aaRender()"><option>Grade 10</option><option>Grade 9</option><option>Grade 11</option></select></label>
+            <label class="text-xs font-semibold text-slate-600">Class / Stream<select id="aa-stream" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" onchange="aaRender()"><option value="All">All streams</option><option value="East">East</option><option value="West">West</option></select></label>
+            <label class="text-xs font-semibold text-slate-600">Subject<select id="aa-subject" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" onchange="aaRender()"><option>Mathematics</option><option>English</option><option>Computer Studies</option><option>Integrated Science</option></select></label>
+            <label class="text-xs font-semibold text-slate-600">Assessment period<select id="aa-period" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" onchange="aaRender()"><option>Continuous Assessment 1</option><option>Project Assessment</option><option>Practical Assessment</option><option>End of Term Review</option></select></label>
+          </div>
+
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <div class="lg:col-span-2 rounded-xl border border-slate-200 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm font-bold text-slate-900">Learner assessment records</h3><p class="text-xs text-slate-500">Numerical marks are entered from 0–100. Blank marks remain unassessed, not zero.</p></div><span id="aa-access-note" class="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700">Assigned classes only</span></div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="aa-search" type="search" placeholder="Search learner or admission no. ..." class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs" oninput="aaRenderTable()" />
+                <label class="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Upload CSV <input id="aa-upload" type="file" accept=".csv,text/csv" class="hidden" onchange="aaImportCSV(event)" /></label>
+                <button id="aa-submit" type="button" onclick="aaSubmitMarks()" class="rounded-lg bg-brand-600 px-3 py-2 text-xs font-semibold text-white hover:bg-brand-700">Submit marks</button>
+              </div>
+              <div class="overflow-x-auto rounded-lg border border-slate-200"><table class="min-w-full divide-y divide-slate-200 text-left text-xs"><thead class="bg-slate-50 text-slate-500"><tr><th class="px-3 py-3 font-semibold">Admission No.</th><th class="px-3 py-3 font-semibold">Learner</th><th class="px-3 py-3 font-semibold">Raw mark / 100</th><th class="px-3 py-3 font-semibold">Achievement</th><th class="px-3 py-3 font-semibold">Status</th></tr></thead><tbody id="aa-table-body" class="divide-y divide-slate-100 bg-white"></tbody></table></div>
+              <div id="aa-feedback" role="status" class="text-xs text-slate-500">Demo mode: edits are held in this page only.</div>
+            </div>
+
+            <div class="space-y-4">
+              <div class="rounded-xl border border-slate-200 p-4 space-y-3">
+                <h3 class="text-sm font-bold text-slate-900">Achievement distribution</h3>
+                <p class="text-xs text-slate-500">Illustrative grading bands only. Configure approved boundaries before real reporting.</p>
+                <div id="aa-distribution" class="space-y-2"></div>
+                <div class="border-t border-slate-100 pt-3 text-[11px] leading-relaxed text-slate-500">EE1 · EE2 · ME1 · ME2 · AE1 · AE2 · BE1 · BE2 are achievement levels. X and Y are separate configurable reporting statuses.</div>
+              </div>
+              <div class="rounded-xl border border-slate-200 p-4 space-y-3">
+                <h3 class="text-sm font-bold text-slate-900">Competency focus</h3>
+                <div class="space-y-2 text-xs"><div class="flex justify-between"><span class="text-slate-600">Problem solving</span><strong>74%</strong></div><div class="h-2 rounded-full bg-slate-100"><div class="h-2 w-[74%] rounded-full bg-brand-600"></div></div><div class="flex justify-between"><span class="text-slate-600">Critical thinking</span><strong>66%</strong></div><div class="h-2 rounded-full bg-slate-100"><div class="h-2 w-[66%] rounded-full bg-brand-600"></div></div><div class="flex justify-between"><span class="text-slate-600">Communication</span><strong>81%</strong></div><div class="h-2 rounded-full bg-slate-100"><div class="h-2 w-[81%] rounded-full bg-brand-600"></div></div></div>
+                <p class="text-[11px] leading-relaxed text-slate-500">Competency indicators should be supported by assessment evidence and teacher observations, not inferred from marks alone.</p>
+              </div>
+              <div id="aa-admin-panel" class="hidden rounded-xl border border-amber-200 bg-amber-50/50 p-4 space-y-2"><h3 class="text-sm font-bold text-slate-900">Exam Officer controls</h3><p class="text-xs text-slate-600">Review submissions, compare streams and publish class results in the connected system.</p><button type="button" onclick="aaApproveDemo()" class="rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-amber-900">Approve demo submission</button></div>
+            </div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-600"><strong class="text-slate-800">Prototype boundary:</strong> sample data only. CSV upload and local mark edits demonstrate the workflow; there is no authentication, secure role enforcement, database persistence or official grading configuration in this standalone HTML prototype.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Sticky-Icon Workspace Walkthrough -->
+    <section id="walkthrough" class="bg-white py-14 sm:py-16">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="max-w-2xl space-y-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-600">
+            Interactive Workspace Walkthrough
+          </span>
+          <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Collapsible sticky-icon navigation built for dense academic grids
+          </h2>
+          <p class="text-sm text-slate-600 sm:text-base">
+            Collapse the sidebar into a sticky icon rail to maximize horizontal space on wide timetable matrices, or expand it anytime for full labels. Click a navigation item below to preview each stage.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-6">
+          <div class="flex flex-col md:flex-row gap-5 items-start">
+            <!-- Collapsible Sticky-Icon Sidebar Demo -->
+            <aside
+              id="walkthrough-sidebar"
+              aria-label="Workspace walkthrough navigation"
+              class="w-full md:sticky md:top-20 shrink-0 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-2xs sidebar-transition md:w-56"
+            >
+              <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5 mb-2 px-1">
+                <span id="walkthrough-sidebar-title" class="truncate text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Planner Views
+                </span>
+                <button
+                  type="button"
+                  id="walkthrough-toggle-btn"
+                  onclick="toggleWalkthroughSidebar()"
+                  aria-label="Toggle sidebar width"
+                  title="Collapse or expand icon rail"
+                  class="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors shrink-0"
+                >
+                  <svg id="walkthrough-chevron" class="h-4 w-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible">
+                <button
+                  type="button"
+                  data-step="setup"
+                  onclick="selectWalkthroughStep('setup')"
+                  title="1. Setup & School Onboarding"
+                  class="walkthrough-nav-btn flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold bg-brand-600 text-white shrink-0 transition-colors"
+                >
+                  <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                  </svg>
+                  <span class="walkthrough-label truncate">1. Setup &amp; Streams</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-step="constraints"
+                  onclick="selectWalkthroughStep('constraints')"
+                  title="2. Role Caps & Constraints"
+                  class="walkthrough-nav-btn flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 shrink-0 transition-colors"
+                >
+                  <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="4" y1="21" x2="4" y2="14"></line>
+                    <line x1="4" y1="10" x2="4" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12" y2="3"></line>
+                    <line x1="20" y1="21" x2="20" y2="16"></line>
+                    <line x1="20" y1="12" x2="20" y2="3"></line>
+                  </svg>
+                  <span class="walkthrough-label truncate">2. Caps &amp; Constraints</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-step="remedial"
+                  onclick="selectWalkthroughStep('remedial')"
+                  title="3. Prep & Weekend Remedial"
+                  class="walkthrough-nav-btn flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 shrink-0 transition-colors"
+                >
+                  <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span class="walkthrough-label truncate">3. Prep &amp; Remedial</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-step="grid"
+                  onclick="selectWalkthroughStep('grid')"
+                  title="4. Master Grid & Print"
+                  class="walkthrough-nav-btn flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 shrink-0 transition-colors"
+                >
+                  <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                    <path d="M3 9h18"></path>
+                    <path d="M9 21V9"></path>
+                  </svg>
+                  <span class="walkthrough-label truncate">4. Master Grid &amp; Print</span>
+                </button>
+              </div>
+            </aside>
+
+            <!-- Walkthrough Stage Content -->
+            <div class="flex-1 min-w-0 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs">
+              <div id="walkthrough-content" class="space-y-4 tab-fade"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-slate-900 text-slate-300">
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+        <div class="space-y-1.5 max-w-xl">
+          <div class="text-sm font-bold text-white">School Academic Operations Platform</div>
+          <p class="text-xs leading-relaxed text-slate-400">
+            Timetable planning and CBC/CBE assessment workflows are demonstrated with local sample data. Database integration and secure permissions are separate implementation phases. Use <kbd class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[11px] text-slate-200 border border-slate-700">Tab</kbd> and <kbd class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[11px] text-slate-200 border border-slate-700">Enter</kbd> to navigate controls smoothly.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onclick="openWorkspaceModal('workload')"
+          class="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-500 transition-colors md:self-auto shrink-0"
+        >
+          <span>Launch Full Workspace</span>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Quick Launcher Modal / Status Drawer -->
+  <div
+    id="workspace-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="workspace-modal-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+  >
+    <div class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-5">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="inline-block rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
+            Workspace Launcher
+          </span>
+          <h2 id="workspace-modal-title" class="mt-1.5 text-lg font-bold text-slate-900">
+            Ready to Open Your Planner
+          </h2>
+        </div>
+        <button
+          type="button"
+          onclick="closeWorkspaceModal()"
+          aria-label="Close modal"
+          class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-sm leading-relaxed text-slate-600">
+        Your selected preset (<strong id="modal-active-preset" class="text-slate-900">Kenyan CBE / TSC (Default)</strong>) is pre-configured for local browser persistence. Jump straight into your preferred view:
+      </p>
+
+      <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-xs">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <div class="font-bold text-slate-900">Target Tab: <span id="modal-target-tab" class="font-mono text-brand-700">workload</span></div>
+          <div class="mt-0.5 text-slate-500">All settings remain local until exported as JSON.</div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <div class="font-bold text-slate-900">Non-Formal Support</div>
+          <div class="mt-0.5 text-slate-500">Morning prep, evening prep &amp; weekend blocks ready.</div>
+        </div>
+      </div>
+
+      <div id="modal-launch-feedback" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800"></div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
+        <button
+          type="button"
+          onclick="closeWorkspaceModal()"
+          class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          Stay on Landing Page
+        </button>
+        <button
+          type="button"
+          onclick="confirmWorkspaceLaunch()"
+          class="rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700"
+        >
+          Confirm &amp; Start Session
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRESET_DATA = {
+      "kenya-cbe-tsc": {
+        name: "Kenyan CBE / TSC (Default)",
+        schoolSample: "Utawala Senior School — Live Workload & Grid Snapshot",
+        benchmarkLabel: "TSC Secondary Benchmark",
+        capText: '24 / 27 <span class="text-xs font-normal text-slate-500">lessons</span>',
+        clashesText: '2 → 0 <span class="text-xs font-normal text-slate-500">auto-fixed</span>',
+        periodsText: '9 Periods <span class="text-xs font-normal text-slate-500">+ breaks</span>',
+        description:
+          "Defaults to a 9-period day with morning/evening prep and weekend remedial windows, Senior School / CBE subjects, and TSC-aligned lesson caps.",
+        remedialTag: "Morning · Evening · Weekend",
+        remedialSummary: {
+          morning: "05:30–06:45 (Mon–Fri)",
+          evening: "16:15–18:00 (Mon–Fri)",
+          weekend: "Sat & Sun · 2 × 90m remedial"
+        },
+        staffLoad: [
+          { name: "Kamau Mwangi (Math/ICT)", load: 24, cap: 27, pct: 89 },
+          { name: "Otieno Auma (HOD Sciences)", load: 18, cap: 22, pct: 82 },
+          { name: "Wanjiku Njoroge (English)", load: 22, cap: 27, pct: 81 }
+        ],
+        bell: [
+          { label: "P1", time: "07:30–08:10", kind: "lesson" },
+          { label: "P2", time: "08:10–08:50", kind: "lesson" },
+          { label: "P3", time: "08:50–09:30", kind: "lesson" },
+          { label: "Break", time: "09:30–09:50", kind: "break" },
+          { label: "P4", time: "09:50–10:30", kind: "lesson" },
+          { label: "P5", time: "10:30–11:10", kind: "lesson" },
+          { label: "P6", time: "11:10–11:50", kind: "lesson" },
+          { label: "Lunch", time: "11:50–12:40", kind: "break" },
+          { label: "P7", time: "12:40–13:20", kind: "lesson" },
+          { label: "P8", time: "13:20–14:00", kind: "lesson" },
+          { label: "P9", time: "14:00–14:40", kind: "lesson" }
+        ],
+        roles: [
+          { role: "Chief Principal", targetMax: "6 / 10" },
+          { role: "Deputy Principal", targetMax: "12 / 16" },
+          { role: "Head of Department (HOD)", targetMax: "18 / 22" },
+          { role: "Classroom Teacher (TSC)", targetMax: "24 / 27" }
+        ],
+        subjects: [
+          "Mathematics (6/wk · 1 dbl)",
+          "English (6/wk · 1 dbl)",
+          "Kiswahili (5/wk · 1 dbl)",
+          "Biology Lab (5/wk · 1 dbl)",
+          "Chemistry Lab (5/wk · 1 dbl)",
+          "Computer Studies (5/wk · 1 dbl)"
+        ]
+      },
+      "cambridge-igcse": {
+        name: "Cambridge / International",
+        schoolSample: "Oakridge International Academy — Live Workload & Grid Snapshot",
+        benchmarkLabel: "IGCSE & AS/A Faculty Benchmark",
+        capText: '20 / 24 <span class="text-xs font-normal text-slate-500">periods</span>',
+        clashesText: '1 → 0 <span class="text-xs font-normal text-slate-500">auto-fixed</span>',
+        periodsText: '8 Periods <span class="text-xs font-normal text-slate-500">+ break/lunch</span>',
+        description:
+          "Configured for an 8-period international day with faculty load benchmarks, lab suites, and optional after-school study blocks.",
+        remedialTag: "Afternoon Study · Optional",
+        remedialSummary: {
+          morning: "Optional / Day Campus",
+          evening: "15:30–16:30 Study Block",
+          weekend: "Off by default (toggleable)"
+        },
+        staffLoad: [
+          { name: "Dr. Hannah Patel (Physics)", load: 20, cap: 24, pct: 83 },
+          { name: "David Thorne (Head of Faculty)", load: 16, cap: 20, pct: 80 },
+          { name: "Claire Moreau (Mathematics)", load: 19, cap: 24, pct: 79 }
+        ],
+        bell: [
+          { label: "P1", time: "08:00–08:50", kind: "lesson" },
+          { label: "P2", time: "08:50–09:40", kind: "lesson" },
+          { label: "Break", time: "09:40–10:00", kind: "break" },
+          { label: "P3", time: "10:00–10:50", kind: "lesson" },
+          { label: "P4", time: "10:50–11:40", kind: "lesson" },
+          { label: "P5", time: "11:40–12:30", kind: "lesson" },
+          { label: "Lunch", time: "12:30–13:20", kind: "break" },
+          { label: "P6", time: "13:20–14:10", kind: "lesson" },
+          { label: "P7", time: "14:10–15:00", kind: "lesson" },
+          { label: "P8", time: "15:00–15:50", kind: "lesson" }
+        ],
+        roles: [
+          { role: "Head of School", targetMax: "4 / 8" },
+          { role: "Academic / Pastoral Lead", targetMax: "10 / 14" },
+          { role: "Head of Faculty", targetMax: "16 / 20" },
+          { role: "Subject Teacher", targetMax: "20 / 24" }
+        ],
+        subjects: [
+          "Mathematics (5/wk · 1 dbl)",
+          "English First Lang (5/wk · 1 dbl)",
+          "Computer Science (4/wk · 1 dbl)",
+          "Chemistry Lab (4/wk · 1 dbl)",
+          "Economics (4/wk · 0 dbl)"
+        ]
+      },
+      "general-custom": {
+        name: "General / Custom",
+        schoolSample: "Metro Polytechnic & High School — Live Workload & Grid Snapshot",
+        benchmarkLabel: "Custom Institution Benchmark",
+        capText: '18 / 24 <span class="text-xs font-normal text-slate-500">slots</span>',
+        clashesText: '0 <span class="text-xs font-normal text-slate-500">verified</span>',
+        periodsText: '8 Periods <span class="text-xs font-normal text-slate-500">customizable</span>',
+        description:
+          "Neutral template for secondary schools, colleges, or academies with customizable period durations, coordinators, and elective modules.",
+        remedialTag: "Customizable Blocks",
+        remedialSummary: {
+          morning: "Configurable per campus",
+          evening: "Configurable per campus",
+          weekend: "Configurable per campus"
+        },
+        staffLoad: [
+          { name: "Samir Haddad (Quantitative)", load: 18, cap: 24, pct: 75 },
+          { name: "Nadia Osei (Coordinator)", load: 14, cap: 18, pct: 78 },
+          { name: "Benito Silva (Applied Lab)", load: 16, cap: 24, pct: 67 }
+        ],
+        bell: [
+          { label: "P1", time: "08:00–08:45", kind: "lesson" },
+          { label: "P2", time: "08:45–09:30", kind: "lesson" },
+          { label: "P3", time: "09:30–10:15", kind: "lesson" },
+          { label: "Break", time: "10:15–10:35", kind: "break" },
+          { label: "P4", time: "10:35–11:20", kind: "lesson" },
+          { label: "P5", time: "11:20–12:05", kind: "lesson" },
+          { label: "P6", time: "12:05–12:50", kind: "lesson" },
+          { label: "Lunch", time: "12:50–13:40", kind: "break" },
+          { label: "P7", time: "13:40–14:25", kind: "lesson" },
+          { label: "P8", time: "14:25–15:10", kind: "lesson" }
+        ],
+        roles: [
+          { role: "Director / Principal", targetMax: "6 / 10" },
+          { role: "Program Coordinator", targetMax: "14 / 18" },
+          { role: "Instructor / Faculty", targetMax: "18 / 24" }
+        ],
+        subjects: [
+          "Core Quantitative (5/wk · 1 dbl)",
+          "Communication (4/wk · 0 dbl)",
+          "Applied Lab Module (4/wk · 1 dbl)",
+          "Elective Seminar (3/wk · 0 dbl)"
+        ]
+      }
+    };
+
+    const WALKTHROUGH_STEPS = {
+      setup: {
+        badge: "Step 1 · Onboarding & Allocation Setup",
+        title: "Configure Institution Profile, Streams & Allocations",
+        body: "Start from Kenyan CBE / TSC defaults or select Cambridge / General presets. Add streams, import spreadsheets, or enter teacher allocations with weekly lessons and double periods.",
+        highlights: [
+          "Multi-school profiles stored locally with school name normalization",
+          "Spreadsheet import (.xlsx/.csv) with validation feedback",
+          "Instant flag when allocations or rules need a schedule rebuild"
+        ]
+      },
+      constraints: {
+        badge: "Step 2 · Role Capacity & Constraint Studio",
+        title: "Balance Leadership Caps, Daily Limits & Teacher Exceptions",
+        body: "Assign lower teaching targets to Principals, Deputies, HODs, and Coordinators while enforcing daily lesson ceilings, double-period rules, and morning/afternoon/day exceptions.",
+        highlights: [
+          "Role presets plus per-staff custom target & max lesson caps",
+          "Interactive rebalance preview before committing transfers to new staff",
+          "One-click conflict suggestions when clashes appear on the grid"
+        ]
+      },
+      remedial: {
+        badge: "Step 3 · Non-Formal Prep & Weekend Remedial",
+        title: "Generate Per-School Morning Prep, Evening Prep & Weekend Grids",
+        body: "Tailor prep times and weekend remedial slot counts independently for each school while capping weekly non-formal sessions per teacher and respecting weekday exceptions.",
+        highlights: [
+          "Separate Morning Prep, Evening Prep, and Weekend Remedial windows",
+          "Filterable Day × Session matrix with print support",
+          "Automatic fallback to supervised duty study when staff caps are reached"
+        ]
+      },
+      grid: {
+        badge: "Step 4 · Master, Class & Teacher Timetables",
+        title: "Review Grids, Resolve Clashes & Export JSON Backups",
+        body: "Switch between Master Grid, By Class, and By Teacher views, resolve any remaining overlaps, print timetable sheets, and export full JSON backups anytime.",
+        highlights: [
+          "Highlights teacher, class, and room overlaps in real time",
+          "Class and teacher timetable filtering for quick distribution",
+          "Full JSON backup and restore across all planner settings"
+        ]
+      }
+    };
+
+    let currentPresetKey = "kenya-cbe-tsc";
+    let walkthroughCollapsed = false;
+    let currentWalkthroughStep = "setup";
+    let pendingModalTab = "workload";
+
+    function renderPresetUI(presetKey) {
+      currentPresetKey = presetKey;
+      const p = PRESET_DATA[presetKey];
+
+      // Update preset buttons
+      Object.keys(PRESET_DATA).forEach((key) => {
+        const btn = document.getElementById("preset-btn-" + key);
+        if (!btn) return;
+        const active = key === presetKey;
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+        btn.className = active
+          ? "rounded-xl bg-brand-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-all sm:text-sm"
+          : "rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-white/70 transition-all sm:text-sm";
+      });
+
+      // Update Hero snapshot
+      document.getElementById("hero-preset-pill").textContent = p.name;
+      document.getElementById("hero-school-title").textContent = p.schoolSample;
+      document.getElementById("hero-workload-benchmark").textContent = p.benchmarkLabel;
+      document.getElementById("hero-kpi-cap").innerHTML = p.capText;
+      document.getElementById("hero-kpi-clashes").innerHTML = p.clashesText;
+      document.getElementById("hero-kpi-periods").innerHTML = p.periodsText;
+      document.getElementById("hero-remedial-tag").textContent = p.remedialTag;
+      document.getElementById("modal-active-preset").textContent = p.name;
+
+      // Workload bars
+      const barsEl = document.getElementById("hero-workload-bars");
+      barsEl.innerHTML = p.staffLoad
+        .map(
+          (row) => `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-slate-800">${row.name}</span>
+              <span class="font-mono font-semibold text-slate-700">${row.load}/${row.cap}</span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+              <div class="h-full rounded-full bg-brand-600" style="width: ${row.pct}%"></div>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      // Remedial rows
+      const remEl = document.getElementById("hero-remedial-rows");
+      remEl.innerHTML = `
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+          <div class="font-bold text-slate-900">Morning Prep</div>
+          <div class="mt-0.5 font-mono text-[11px] text-slate-600">${p.remedialSummary.morning}</div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+          <div class="font-bold text-slate-900">Evening Prep</div>
+          <div class="mt-0.5 font-mono text-[11px] text-slate-600">${p.remedialSummary.evening}</div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+          <div class="font-bold text-slate-900">Weekend</div>
+          <div class="mt-0.5 font-mono text-[11px] text-slate-600">${p.remedialSummary.weekend}</div>
+        </div>
+      `;
+
+      // Preset detail cards
+      const lessonCount = p.bell.filter((b) => b.kind === "lesson").length;
+      document.getElementById("preset-bell-summary").textContent = `${lessonCount} Lessons`;
+      document.getElementById("preset-description").textContent = p.description;
+
+      document.getElementById("preset-bell-list").innerHTML = p.bell
+        .map(
+          (slot) => `
+          <div class="flex items-center justify-between px-3 py-2 ${
+            slot.kind === "break" ? "bg-slate-50 text-slate-500 italic" : "text-slate-800"
+          }">
+            <span class="font-semibold">${slot.label}</span>
+            <span class="font-mono text-[11px]">${slot.time}</span>
+          </div>
+        `
+        )
+        .join("");
+
+      document.getElementById("preset-role-list").innerHTML = p.roles
+        .map(
+          (r) => `
+          <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs">
+            <span class="font-semibold text-slate-800">${r.role}</span>
+            <span class="rounded-md bg-brand-50 px-2 py-0.5 font-mono font-bold text-brand-700">${r.targetMax}</span>
+          </div>
+        `
+        )
+        .join("");
+
+      document.getElementById("preset-remedial-box").innerHTML = `
+        <div class="font-bold text-slate-900">Schedule Defaults</div>
+        <div class="text-slate-600">• Morning: <span class="font-mono text-slate-800">${p.remedialSummary.morning}</span></div>
+        <div class="text-slate-600">• Evening: <span class="font-mono text-slate-800">${p.remedialSummary.evening}</span></div>
+        <div class="text-slate-600">• Weekend: <span class="font-mono text-slate-800">${p.remedialSummary.weekend}</span></div>
+      `;
+
+      document.getElementById("preset-subject-tags").innerHTML = p.subjects
+        .map(
+          (subj) => `
+          <span class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700">${subj}</span>
+        `
+        )
+        .join("");
+    }
+
+    function selectInstitutionPreset(key) {
+      renderPresetUI(key);
+    }
+
+    function switchHeroPreview(view) {
+      const panels = ["workload", "conflicts", "remedial"];
+      panels.forEach((name) => {
+        const panel = document.getElementById("hero-panel-" + name);
+        const tabBtn = document.getElementById("preview-tab-" + name);
+        if (panel) {
+          panel.classList.toggle("hidden", name !== view);
+        }
+        if (tabBtn) {
+          tabBtn.className =
+            name === view
+              ? "rounded-md bg-white px-2.5 py-1 font-semibold text-slate-900 shadow-xs transition-all"
+              : "rounded-md px-2.5 py-1 text-slate-600 hover:text-slate-900 transition-all";
+        }
+      });
+    }
+
+    function simulateHeroFix() {
+      const statusEl = document.getElementById("hero-conflict-status");
+      const btnEl = document.getElementById("hero-apply-fix-btn");
+      statusEl.textContent = "0 clashes remaining";
+      statusEl.className =
+        "rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800";
+      btnEl.textContent = "Applied";
+      btnEl.className =
+        "shrink-0 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white";
+    }
+
+    function renderWalkthroughStep(stepKey) {
+      currentWalkthroughStep = stepKey;
+      const step = WALKTHROUGH_STEPS[stepKey];
+
+      document.querySelectorAll(".walkthrough-nav-btn").forEach((btn) => {
+        const isSelected = btn.getAttribute("data-step") === stepKey;
+        btn.className = isSelected
+          ? "walkthrough-nav-btn flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold bg-brand-600 text-white shrink-0 transition-colors"
+          : "walkthrough-nav-btn flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 shrink-0 transition-colors";
+      });
+
+      const contentEl = document.getElementById("walkthrough-content");
+      contentEl.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">${step.badge}</span>
+          <button
+            type="button"
+            onclick="openWorkspaceModal('${stepKey === "constraints" ? "roles" : stepKey === "setup" ? "school-onboard" : stepKey}')"
+            class="text-xs font-semibold text-brand-600 hover:text-brand-700"
+          >
+            Open this view in Planner →
+          </button>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">${step.title}</h3>
+        <p class="text-sm leading-relaxed text-slate-600">${step.body}</p>
+        <ul class="grid grid-cols-1 gap-2.5 pt-2 sm:grid-cols-3">
+          ${step.highlights
+            .map(
+              (h) => `
+              <li class="rounded-xl border border-slate-200/80 bg-slate-50 p-3 text-xs font-medium text-slate-700 flex items-start gap-2">
+                <span class="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-accent-500"></span>
+                <span>${h}</span>
+              </li>
+            `
+            )
+            .join("")}
+        </ul>
+      `;
+    }
+
+    function selectWalkthroughStep(stepKey) {
+      renderWalkthroughStep(stepKey);
+    }
+
+    function toggleWalkthroughSidebar() {
+      walkthroughCollapsed = !walkthroughCollapsed;
+      const aside = document.getElementById("walkthrough-sidebar");
+      const title = document.getElementById("walkthrough-sidebar-title");
+      const chevron = document.getElementById("walkthrough-chevron");
+      const labels = document.querySelectorAll(".walkthrough-label");
+
+      if (walkthroughCollapsed) {
+        aside.classList.remove("md:w-56");
+        aside.classList.add("md:w-16");
+        title.classList.add("md:hidden");
+        chevron.style.transform = "rotate(180deg)";
+        labels.forEach((el) => el.classList.add("md:hidden"));
+      } else {
+        aside.classList.remove("md:w-16");
+        aside.classList.add("md:w-56");
+        title.classList.remove("md:hidden");
+        chevron.style.transform = "rotate(0deg)";
+        labels.forEach((el) => el.classList.remove("md:hidden"));
+      }
+    }
+
+    function openWorkspaceModal(targetTab) {
+      pendingModalTab = targetTab || "workload";
+      document.getElementById("modal-target-tab").textContent = pendingModalTab;
+      document.getElementById("modal-active-preset").textContent =
+        PRESET_DATA[currentPresetKey].name;
+      const feedback = document.getElementById("modal-launch-feedback");
+      feedback.classList.add("hidden");
+      feedback.textContent = "";
+
+      const modal = document.getElementById("workspace-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeWorkspaceModal() {
+      const modal = document.getElementById("workspace-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function confirmWorkspaceLaunch() {
+      try {
+        localStorage.setItem("twms-selected-preset-v1", currentPresetKey);
+      } catch {
+        // Continue to the planner even when browser storage is unavailable.
+      }
+      const tab = pendingModalTab === "grid" ? "master" : pendingModalTab;
+      const moduleByTab = {
+        workload: "workload",
+        roles: "workload",
+        onboarding: "workload",
+        master: "timetable",
+        classes: "timetable",
+        teachers: "timetable",
+        studio: "timetable",
+        bell: "timetable",
+        rules: "timetable",
+        remedial: "remedial",
+        "school-onboard": "institution",
+        setup: "institution",
+      };
+      const module = moduleByTab[tab] || "timetable";
+      window.location.assign(
+        `planner.html?tab=${encodeURIComponent(tab)}#/modules/${module}`,
+      );
+    }
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        closeWorkspaceModal();
+      }
+    });
+
+
+    // Assessment & Analytics prototype data. These marks and grade bands are illustrative.
+    const AA_ROWS = [
+      {id:'G10-001',name:'Amina Otieno',stream:'East',mark:94,status:'Submitted'},
+      {id:'G10-002',name:'Brian Kamau',stream:'East',mark:86,status:'Submitted'},
+      {id:'G10-003',name:'Faith Wanjiku',stream:'East',mark:78,status:'Approved'},
+      {id:'G10-004',name:'David Kiptoo',stream:'East',mark:67,status:'Draft'},
+      {id:'G10-005',name:'Grace Achieng',stream:'West',mark:59,status:'Submitted'},
+      {id:'G10-006',name:'Kevin Mwangi',stream:'West',mark:48,status:'Approved'},
+      {id:'G10-007',name:'Mercy Naliaka',stream:'West',mark:35,status:'Submitted'},
+      {id:'G10-008',name:'Peter Maina',stream:'West',mark:null,status:'Not assessed'}
+    ];
+    const AA_BANDS = [
+      {code:'EE1',min:90,max:100},{code:'EE2',min:80,max:89},{code:'ME1',min:70,max:79},{code:'ME2',min:60,max:69},
+      {code:'AE1',min:50,max:59},{code:'AE2',min:40,max:49},{code:'BE1',min:30,max:39},{code:'BE2',min:0,max:29}
+    ];
+    function aaLevel(mark) { if (mark === null || mark === '') return '—'; const n=Number(mark); const band=AA_BANDS.find(b=>n>=b.min && n<=b.max); return band?band.code:'—'; }
+    function aaFilteredRows() { const stream=document.getElementById('aa-stream')?.value||'All'; const role=document.getElementById('aa-role')?.value||'teacher'; return AA_ROWS.filter(r=>(stream==='All'||r.stream===stream) && (role!=='teacher'||r.stream==='East')); }
+    function aaRenderTable() {
+      const body=document.getElementById('aa-table-body'); if(!body)return;
+      const q=(document.getElementById('aa-search')?.value||'').toLowerCase();
+      const rows=aaFilteredRows().filter(r=>(r.name+' '+r.id).toLowerCase().includes(q));
+      body.innerHTML=rows.map(r=>`<tr><td class="whitespace-nowrap px-3 py-3 font-mono text-slate-500">${r.id}</td><td class="whitespace-nowrap px-3 py-3 font-semibold text-slate-800">${r.name}<div class="font-normal text-slate-400">${r.stream} stream</div></td><td class="px-3 py-3"><input aria-label="Mark for ${r.name}" type="number" min="0" max="100" step="1" value="${r.mark===null?'':r.mark}" placeholder="—" ${document.getElementById('aa-role').value==='exam'?'disabled':''} onchange="aaUpdateMark('${r.id}',this.value)" class="w-20 rounded-md border border-slate-300 px-2 py-1.5 disabled:bg-slate-100" /></td><td class="px-3 py-3"><span class="rounded-md bg-brand-50 px-2 py-1 font-bold text-brand-700">${aaLevel(r.mark)}</span></td><td class="px-3 py-3 text-slate-600">${r.status}</td></tr>`).join('') || '<tr><td colspan="5" class="px-3 py-8 text-center text-slate-500">No learners match this filter.</td></tr>';
+    }
+    function aaRender() {
+      const role=document.getElementById('aa-role').value; const rows=aaFilteredRows(); const scored=rows.filter(r=>r.mark!==null); const avg=scored.length?scored.reduce((a,r)=>a+Number(r.mark),0)/scored.length:0;
+      document.getElementById('aa-kpi-learners').textContent=rows.length;
+      document.getElementById('aa-kpi-recorded').textContent=`${scored.length}/${rows.length}`;
+      document.getElementById('aa-kpi-average').textContent=scored.length?avg.toFixed(1)+'%':'—';
+      document.getElementById('aa-kpi-pending').textContent=rows.filter(r=>r.status==='Submitted'||r.status==='Draft').length;
+      document.getElementById('aa-access-note').textContent=role==='teacher'?'Assigned class: Grade 10 East':'Institution-wide access preview';
+      document.getElementById('aa-submit').classList.toggle('hidden',role==='exam');
+      document.getElementById('aa-admin-panel').classList.toggle('hidden',role!=='exam');
+      aaRenderTable(); aaRenderDistribution(rows);
+    }
+    function aaRenderDistribution(rows) {
+      const el=document.getElementById('aa-distribution'); const scored=rows.filter(r=>r.mark!==null); const max=scored.length||1;
+      el.innerHTML=AA_BANDS.map(b=>{const count=scored.filter(r=>aaLevel(r.mark)===b.code).length;return `<div><div class="mb-1 flex justify-between text-xs"><span class="font-semibold text-slate-700">${b.code}</span><span class="text-slate-500">${count} learner${count===1?'':'s'}</span></div><div class="h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-brand-600" style="width:${count/max*100}%"></div></div></div>`}).join('');
+    }
+    function aaUpdateMark(id,value) { const row=AA_ROWS.find(r=>r.id===id); if(!row)return; if(value==='' ){row.mark=null;} else {const n=Number(value); if(!Number.isFinite(n)||n<0||n>100){document.getElementById('aa-feedback').textContent='Invalid mark. Enter a value from 0 to 100.';aaRenderTable();return;} row.mark=n;} row.status='Draft'; document.getElementById('aa-feedback').textContent='Draft updated in this browser session only.'; aaRender(); }
+    function aaSubmitMarks() { const count=aaFilteredRows().filter(r=>r.mark!==null).length; aaFilteredRows().filter(r=>r.mark!==null).forEach(r=>{if(r.status==='Draft')r.status='Submitted';}); document.getElementById('aa-feedback').textContent=`${count} recorded marks submitted in this demo. No server or database was contacted.`; aaRender(); }
+    function aaApproveDemo() { aaFilteredRows().filter(r=>r.status==='Submitted').forEach(r=>r.status='Approved'); document.getElementById('aa-feedback').textContent='Demo submissions marked approved locally. Real approval requires authenticated Exam Officer permissions.'; aaRender(); }
+    function aaImportCSV(event) { const file=event.target.files?.[0]; if(!file)return; const reader=new FileReader(); reader.onload=()=>{const lines=String(reader.result).trim().split(/\r?\n/);let updated=0;lines.slice(1).forEach(line=>{const [id,,mark]=line.split(',').map(v=>v.trim());const row=AA_ROWS.find(r=>r.id===id);if(row&&mark!==undefined&&mark!==''){const n=Number(mark);if(Number.isFinite(n)&&n>=0&&n<=100){row.mark=n;row.status='Draft';updated++;}}});document.getElementById('aa-feedback').textContent=`Imported ${updated} matching learner records. Expected CSV columns: admission_no,learner_name,mark. Unmatched rows were ignored.`;aaRender();};reader.readAsText(file);event.target.value=''; }
+    function aaExportCSV() { const rows=aaFilteredRows(); const csv=['admission_no,learner_name,stream,mark,achievement,status',...rows.map(r=>[r.id,`"${r.name}"`,r.stream,r.mark??'',aaLevel(r.mark),r.status].join(','))].join('\n'); const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}); const url=URL.createObjectURL(blob); const a=document.createElement('a');a.href=url;a.download='assessment-results-sample.csv';a.click();URL.revokeObjectURL(url); }
+
+    // Initialize landing page state
+    aaRender();
+    renderPresetUI("kenya-cbe-tsc");
+    renderWalkthroughStep("setup");
+  </script>
+</body>
+</html>
