@@ -74,17 +74,16 @@ The frontend is a React 19/Vite TypeScript application. It contains:
 
 The default README remains a React/Vite template and is not a product requirements source.
 
-## 4. Assumptions and decisions requiring confirmation
+## 4. Confirmed Assumptions and Decisions
 
-1. The backend is a modular monolith in NestJS, backed by PostgreSQL.
-2. Drizzle ORM is the selected ORM; “DribleORM” in planning notes is interpreted as Drizzle ORM.
-3. Zod is used to validate external API payloads and imports.
-4. Every school-owned record is tenant-scoped.
-5. The MVP prioritizes staff workflows. Learner/guardian login may be deferred unless required for the school pilot.
-6. Object storage provider and upload limits are to be selected before evidence upload is considered production-ready.
-7. Kenyan curriculum, grading, workload, and school-day presets are configurable defaults, not authoritative policy until approved.
-8. The team must decide whether timetable generation runs synchronously in the API or as a background job.
-9. Availability, performance, retention, recovery, and legal requirements must be signed off before production release.
+1. The backend will be a NestJS modular monolith using TypeScript, PostgreSQL, Drizzle ORM, and Zod.
+2. Every school-owned record will be scoped to its school. Users will access school data through explicit memberships and permissions.
+3. The MVP will include authenticated, limited, read-only access for learners and parents/guardians. Learners may read only their own permitted records; parents/guardians may read only records for learners connected through an active, authorized relationship.
+4. Learner and parent/guardian write access is out of scope for the MVP.
+5. The school initiates timetable generation after setting up allocations. Generation is synchronous: the request returns the generated timetable result, including conflicts and unplaced lessons.
+6. Kenyan curriculum, grading, workload, bell schedule, and school-policy values are configurable. Preset values in the prototype are not treated as authoritative policy until confirmed by the school.
+7. Offline synchronization of authenticated academic records is out of scope for the MVP. App-shell caching may remain.
+8. The MVP prioritizes staff workflows and limited read-only learner/parent access. Advanced analytics, broader integrations, and write-capable learner/guardian features remain deferred unless separately approved.
 
 ## 5. Functional requirements
 
@@ -93,13 +92,20 @@ The default README remains a React/Vite template and is not a product requiremen
 - **FR-AUTH-01:** The system shall authenticate users before allowing access to protected school data.
 - **FR-AUTH-02:** The system shall associate users with one or more schools through explicit memberships.
 - **FR-AUTH-03:** Roles and permissions shall be school-scoped. A user’s role in one school shall not grant access in another.
-- **FR-AUTH-04:** The system shall support platform administrator and school-level roles, including school administrator, academic officer/DOS, timetabler, teacher, exam officer, learner, and guardian where enabled.
+- **FR-AUTH-01:** The system shall authenticate users before allowing access to protected school data.
+- **FR-AUTH-02:** The system shall associate users with one or more schools through explicit memberships.
+- **FR-AUTH-03:** Roles and permissions shall be school-scoped. A role in one school shall not grant access in another.
+- **FR-AUTH-04:** The system shall support platform administrator, school administrator, academic officer/DOS, timetabler, teacher, exam officer, learner, and parent/guardian roles as applicable.
 - **FR-AUTH-05:** The backend shall authorize every read and write using the authenticated identity, active school, role, and relevant relationships.
-- **FR-AUTH-06:** Teachers shall only access academic records in their active assignments, unless an explicitly approved permission grants broader access.
-- **FR-AUTH-07:** A guardian shall only access learner records linked through an active guardian relationship.
-- **FR-AUTH-08:** An exam officer shall not approve their own assessment submission unless an explicitly approved override policy exists.
-- **FR-AUTH-09:** Administrative actions shall be auditable.
-- **FR-AUTH-10:** Password reset, account activation/deactivation, logout, and refresh-token/session revocation shall be supported if local authentication is selected.
+- **FR-AUTH-06:** Teachers shall access academic records only within their active assignments unless an approved permission grants broader access.
+- **FR-AUTH-07:** Learners shall have read-only access to their own permitted academic records.
+- **FR-AUTH-08:** Parents/guardians shall have read-only access only to permitted records for learners linked through an active, authorized guardian relationship.
+- **FR-AUTH-09:** Learner and parent/guardian write operations are not permitted in the MVP. The backend shall reject such writes even if a client attempts to call the API directly.
+- **FR-AUTH-10:** An exam officer shall not approve their own assessment submission unless an explicitly approved override policy exists.
+- **FR-AUTH-11:** Administrative and consequential actions shall be auditable.
+- **FR-AUTH-12:** Password reset, account activation/deactivation, logout, and session revocation shall be supported if local authentication is selected.
+
+> Stakeholders should define the exact read-only records available to learners and guardians—such as published results, timetable, and portfolio information—and whether each record requires publication or approval before it becomes visible.
 
 ### 5.2 School and academic configuration
 
@@ -133,18 +139,19 @@ The default README remains a React/Vite template and is not a product requiremen
 ### 5.5 Timetable generation and publication
 
 - **FR-TT-01:** The system shall generate a weekly timetable from allocations, bell schedule, school rules, teacher exceptions, and subject constraints.
-- **FR-TT-02:** The system shall prevent simultaneous use of the same teacher, class, room, or exclusively locked facility.
-- **FR-TT-03:** The system shall support double lessons and subject-specific constraints including facility requirement, allowed time window, daily cap, and double-lesson rules.
-- **FR-TT-04:** Authorized users shall configure teacher availability by day and period, including whole-day unavailability.
-- **FR-TT-05:** The system shall report unplaced lessons with allocation reference and missing lesson count.
-- **FR-TT-06:** The system shall detect and report timetable conflicts.
-- **FR-TT-07:** The system may suggest conflict resolutions; users must review and apply suggestions explicitly.
-- **FR-TT-08:** The system shall retain generation parameters, timestamp, actor, and result so a published timetable can be traced.
-- **FR-TT-09:** Users shall view a timetable by master grid, class/stream, and teacher.
-- **FR-TT-10:** Authorized users shall publish or supersede a timetable version. Historical published versions shall remain retrievable.
-- **FR-TT-11:** Printable/exportable timetable output shall be generated from authorized data.
-- **FR-TT-12:** Generation must have bounded runtime/attempts and return a clear outcome when no complete schedule can be found.
-- **FR-TT-13:** Default Kenyan-style settings in the prototype include Monday–Friday, a sample nine-period day, PE afternoon preference, science adjacency rules, and a default teacher daily cap. These shall remain configurable and require school/policy approval before production use.
+- **FR-TT-02:** An authorized school user shall initiate timetable generation after allocations and scheduling configuration are ready.
+- **FR-TT-03:** Timetable generation shall run synchronously for the MVP. The request shall return the generated result, including placements, conflicts, and unplaced lesson counts.
+- **FR-TT-04:** The synchronous operation shall have a defined timeout and bounded computation. If generation exceeds the limit, the API shall return a clear failure/timeout response without leaving a partial published timetable.
+- **FR-TT-05:** Generation shall not publish a timetable automatically. An authorized user shall review the result and explicitly publish it.
+- **FR-TT-06:** The system shall prevent simultaneous use of the same teacher, class, room, or exclusively locked facility.
+- **FR-TT-07:** The system shall support double lessons and configured subject constraints, availability restrictions, and daily caps.
+- **FR-TT-08:** The system shall report unplaced lessons and timetable conflicts.
+- **FR-TT-09:** The system shall retain the generation parameters, timestamp, actor, and result so a published timetable can be traced.
+- **FR-TT-10:** Users shall view a timetable by master grid, class/stream, and teacher.
+- **FR-TT-11:** Authorized users shall publish or supersede a timetable version. Historical published versions shall remain retrievable.
+- **FR-TT-12:** Printable/exportable timetable output shall be generated from authorized data.
+
+> The prototype’s scheduling algorithm uses bounded repeated attempts. Its runtime and output quality must be benchmarked with representative school data before the synchronous API limit is finalized.
 
 ### 5.6 Teacher workload and rebalancing
 
