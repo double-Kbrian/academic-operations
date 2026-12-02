@@ -42,11 +42,14 @@ The repository’s frontend is a demo/local-data prototype. This plan assumes th
 - NestJS application, configuration, PostgreSQL/Drizzle migrations.
 - Authentication and school membership context.
 - School-scoped roles and authorization.
-- Core school structure and staff/teacher assignments.
+- Read-only learner access to their own approved/published records.
+- Read-only parent/guardian access to approved/published records for linked learners.
+- Backend rejection of learner and guardian write attempts.
+- Core school structure and teacher assignments.
 - Roster import validation and preview.
-- Timetable configuration, generation, conflict/unplaced reporting, and publication.
-- Workload summary and configurable caps.
-- Assessment definitions, mark entry, submit/review, grading configuration sufficient for pilot.
+- Synchronous timetable generation initiated by the school after allocations are ready, with a bounded timeout, conflict/unplaced reporting, and explicit publication.
+- Teacher workload summary and configurable caps.
+- Assessment definitions, mark entry, submission/review workflow, and approved grading configuration.
 - Audit events for sensitive and consequential changes.
 - API documentation, CI, health checks, logging, deployment guide, and integration tests.
 
@@ -59,7 +62,7 @@ The repository’s frontend is a demo/local-data prototype. This plan assumes th
 
 ### P2 — Defer unless a school requires it
 
-- Full learner/guardian self-service.
+- Learner or guardian write access.
 - Offline synchronization of academic records.
 - Advanced analytics and career-cluster recommendations.
 - Multiple notification channels.
@@ -172,26 +175,29 @@ The repository’s frontend is a demo/local-data prototype. This plan assumes th
 **Backend team**
 
 - Implement assessment draft/submit/approve/return workflows.
-- Enforce approved-assessment edit restrictions and exam-officer self-approval rule.
-- Add audit records for marks, reviews, timetable publication, imports, exports, and role changes.
-- Implement basic results/report endpoint and CSV/XLSX export if required.
-- Add notifications for core workflow state changes if P0 scope permits.
-- Run end-to-end tests across teacher and exam-officer journeys.
-- Conduct security review of authentication, tenant scoping, uploads, error messages, and logs.
+- Enforce approved-assessment edit restrictions and the exam-officer self-approval rule.
+- Implement learner read APIs for their own permitted, approved/published records.
+- Implement parent/guardian read APIs constrained by active learner relationships.
+- Add authorization tests for own-learner access, unrelated learner denial, cross-school denial, and learner/guardian write denial.
+- Add audit records for marks, reviews, timetable publication, imports, and exports.
+- Implement basic results/report endpoints and CSV/XLSX export if required.
+- Run end-to-end tests across teacher, exam officer, learner, and guardian read-only journeys.
+- Conduct security review of authentication, tenant scoping, reports, and sensitive-data logging.
 
 **Deliverables**
 
 - Complete assessment submission/review workflow.
-- Audit search/query capability appropriate to school administrators.
-- Basic report/export.
-- End-to-end test suite.
-- Security issue list with owners and severity.
+- Learner and guardian read-only APIs and tested access boundaries.
+- Audit history for key academic operations.
+- End-to-end tests and security issue list with owners and severity.
 
 **Exit criteria**
 
+- Learners cannot access another learner’s records.
+- Guardians cannot access records for unlinked learners.
+- Learner and guardian write requests are rejected server-side.
 - Assessment lifecycle is enforced server-side and leaves an audit trail.
 - Role and tenant boundaries are tested through actual API requests.
-- No critical/high security issue is left without mitigation or explicit release decision.
 
 ### Week 6 — Integration, pilot readiness, and showcase
 
