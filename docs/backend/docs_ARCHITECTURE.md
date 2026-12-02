@@ -33,15 +33,16 @@ Build a **modular monolith**: one NestJS application and one PostgreSQL database
 
 ## 2. Architectural principles
 
-1. **Tenant isolation is foundational.** School-owned records carry `school_id`; every operation is scoped using authenticated membership context.
+1. **Tenant isolation is foundational.** School-owned records carry `school_id`; each operation is scoped using authenticated membership context.
 2. **The backend owns authorization.** UI role visibility is never security enforcement.
-3. **Domain logic is explicit.** Timetable, workload, grading, and workflow rules belong in domain/application services, not controllers.
-4. **Database integrity backs up code validation.** Use foreign keys, unique constraints, checks, and transactions for invariants.
-5. **Use a modular monolith.** Modules can have clear ownership without internal network calls.
-6. **Keep demo assumptions configurable.** Prototype defaults are not official policy.
-7. **Protect academic records.** Audit consequential operations and preserve grading/workflow history.
-8. **Build only required offline behavior.** App-shell caching may remain; authenticated record synchronization is a separate project.
-9. **Start with a pilot-ready scope.** Deliver core staff workflows first; defer full learner/guardian portal if time is insufficient.
+3. **Learner and guardian access is read-only in the MVP.** Enforce this in API authorization, not only in the frontend.
+4. **Timetable generation is synchronous in the MVP.** The school initiates generation after preparing allocations; the API returns the completed result. Apply a strict timeout and computation bound.
+5. **Do not partially publish a generated schedule.** Persist a completed run as a draft/result, then require an explicit authorized publication action.
+6. **Domain logic is explicit.** Timetable, workload, grading, and workflow rules belong in domain/application services, not controllers.
+7. **Use a modular monolith.** Modules can have clear ownership without internal network calls.
+8. **Keep demo assumptions configurable.** Prototype defaults are not official policy.
+9. **Protect academic records.** Audit consequential operations and preserve grading/workflow history.
+10. **Build only required offline behavior.** App-shell caching may remain; authenticated record synchronization is a separate project.
 
 ## 3. Backend module boundaries
 
@@ -327,9 +328,11 @@ Conventions:
 ## 8. Authentication and authorization approach
 
 - Use an established identity provider if available; otherwise implement only the agreed local-auth scope.
-- Use short-lived access credentials and revocable refresh sessions. For browser clients, favor secure, HttpOnly, SameSite cookies where compatible with deployment.
 - Resolve active school membership on each request or from a short-lived, validated claims context.
-- Use NestJS guards/policies for broad role/permission checks and service-level relationship checks for teacher assignments, learner relationships, and self-approval rules.
+- Use NestJS guards/policies for broad role/permission checks and service-level relationship checks for teacher assignments, learner ownership, guardian relationships, and self-approval rules.
+- Learners may read only their own permitted records. Parents/guardians may read only records for learners connected through an active, authorized relationship.
+- Deny learner and parent/guardian write operations in the MVP at the backend boundary.
+- Define which records are visible to learners and guardians, and whether publication/approval is required before access.
 - Ensure authorization tests exercise direct object-ID access, not only navigation/UI paths.
 - Optional PostgreSQL row-level security can provide defense in depth, but must be configured and tested carefully; it does not replace correct service authorization.
 
@@ -363,6 +366,20 @@ Evidence upload flow:
 4. API records metadata and validates completion.
 5. Authorized download requests receive a short-lived signed URL.
 6. Deletion/retention actions update metadata and remove/expire the object according to approved policy.
+
+## 10.1 Synchronous timetable generation
+For the MVP, expose a synchronous operation that accepts or references the school’s current allocation and schedule configuration and returns the completed generation result.
+
+The operation should:
+
+1. Verify the caller’s school membership and timetable-generation permission.
+2. Validate that allocations, bell slots, rules, and constraints belong to the same school and applicable academic period.
+3. Run generation with a configurable time/attempt limit.
+4. Persist the completed run, placements, unplaced lessons, and relevant input/rule version.
+5. Return the run result and summary to the caller.
+6. Keep the result unpublished until an authorized user explicitly publishes it.
+
+If generation times out or fails, return a documented error and do not leave a partially published timetable. Benchmark the frontend scheduler against representative school data early. If it cannot meet the agreed synchronous response target, revisit the product decision before changing the MVP behavior to background processing.
 
 ## 11. Environments and operational baseline
 
